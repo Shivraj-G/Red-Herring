@@ -1,4 +1,0 @@
-evals
-export
-pipeline
-training
