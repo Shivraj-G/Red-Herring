@@ -1,0 +1,22 @@
+# Domains whose content has been crawled or looked at while piloting.
+# They can never be reserved for the test sets. One per line.
+hellofresh.com
+firstcry.com
+yatra.com
+canva.com
+dominos.com
+viagogo.com
+mcdonalds.com
+tickpick.com
+agoda.com
+pizzahut.co.in
+shein.com
+grammarly.com
+wayfair.com
+goindigo.in
+coursera.org
+chargebee.com
+makemytrip.com
+shopify.com
+zoho.com
+vijaysales.com

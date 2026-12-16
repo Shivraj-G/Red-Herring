@@ -9,8 +9,10 @@ from pipeline.crawl.assign_reserved import (
     CSV_PATH,
     N_RESERVED,
     choose_reserved,
+    extend_reserved,
     quotas,
     read_rows,
+    read_seen,
 )
 from pipeline.schemas import Country, SiteCategory
 
@@ -27,8 +29,8 @@ def test_header_is_exact():
         assert next(csv.reader(f)) == ["domain", "category", "country", "reserved_for_test"]
 
 
-def test_exactly_200_rows(rows):
-    assert len(rows) == 200
+def test_at_least_300_rows(rows):
+    assert len(rows) >= 300
 
 
 def test_no_duplicate_domains(rows):
@@ -58,7 +60,7 @@ def test_reserved_flag_is_true_or_false(rows):
     assert {r["reserved_for_test"] for r in rows} <= {"true", "false"}
 
 
-def test_exactly_40_reserved(rows):
+def test_exactly_n_reserved(rows):
     assert sum(r["reserved_for_test"] == "true" for r in rows) == N_RESERVED
 
 
@@ -80,12 +82,12 @@ def test_mix_of_indian_and_global_sites(rows):
     assert sum(v for k, v in countries.items() if k != "IN") >= 40
 
 
-def test_reserved_flags_match_the_seeded_selection(rows):
-    """The flags in the file must be exactly what the script produces, so
-    nobody can hand-edit which domains are reserved."""
-    expected = choose_reserved(rows)
+def test_reserved_flags_are_stable_under_the_extension_rule(rows):
+    """Re-running assign_reserved must change nothing, and no reserved domain
+    may ever have been seen during piloting."""
     actual = {r["domain"] for r in rows if r["reserved_for_test"] == "true"}
-    assert actual == expected
+    assert extend_reserved(rows, read_seen(), N_RESERVED) == actual
+    assert not (actual & read_seen())
 
 
 def test_selection_is_deterministic(rows):

@@ -15,7 +15,9 @@ def make_text_key(text: str) -> str:
 
 
 def _registrable(v: str) -> str:
-    return (_tld(v).registered_domain or v).lower()
+    ext = _tld(v)
+    attr = "top_domain_under_public_suffix" if hasattr(ext, "top_domain_under_public_suffix") else "registered_domain"
+    return (getattr(ext, attr) or v).lower()
 
 
 Domain = Annotated[str, AfterValidator(_registrable)]
